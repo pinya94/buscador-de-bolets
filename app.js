@@ -60,7 +60,7 @@
     { id: 'solsones', nombre: 'Solsonès', nota: 'Pinares míticos de níscalos', c: [42.06, 1.58] },
     { id: 'bergueda', nombre: 'Berguedà', nota: 'Pinar y robledal de montaña', c: [42.13, 1.78] },
     { id: 'ripolles', nombre: 'Ripollès', nota: 'Pinar albar y hayedos', c: [42.20, 2.30] },
-    { id: 'cerdanya', nombre: 'Cerdanya', nota: 'Pinar de alta montaña', c: [42.36, 1.84] },
+    { id: 'cerdanya', nombre: 'Cerdanya', nota: 'Pinar de alta montaña', c: [42.31, 1.80] },
     { id: 'garrotxa', nombre: 'Garrotxa', nota: 'Hayedos y robledales', c: [42.16, 2.48] },
     { id: 'guilleries', nombre: 'Les Guilleries', nota: 'Castaños, robles y pinos', c: [41.90, 2.47] },
     { id: 'montseny', nombre: 'Montseny', nota: 'Hayedos, encinares y pinar', c: [41.77, 2.42] },
