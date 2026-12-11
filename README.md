@@ -1,6 +1,6 @@
-# 🍄 Buscador de Bolets
+# Buscador de setas (Buscador de Bolets)
 
-App web sencilla para buscar zonas con probabilidad de setas en Cataluña.
+Mapa gratis para buscar zonas con probabilidad de setas en Cataluña. Parte de los proyectos de **Consigue tu algo gratis**.
 
 **Abrir la app:** https://pinya94.github.io/buscador-de-bolets/
 
@@ -15,6 +15,8 @@ Para cada punto del mapa combina:
 - **Lluvia** de los últimos 21 días y previsión (Open-Meteo), con un veredicto de si es buen momento.
 
 Setas incluidas: rovelló, cep, camagroc, rossinyol, llenega negra y fredolic.
+
+Si estás fuera de Cataluña, la app te ofrece un formulario «Pide tu zona» (configura el email en `ZONE_EMAIL`, en `app.js`).
 
 También puedes guardar "mis rincones" (se guardan en el propio móvil/navegador), ir a tu ubicación y abrir "Cómo llegar".
 

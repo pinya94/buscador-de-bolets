@@ -60,7 +60,7 @@ button { font: inherit; cursor: pointer; }
   .tbtn { padding: 5px 9px; font-size: 12.5px; }
   #btnZone { display: none; }
 }
-@media (max-width: 380px) { #btnLocate { display: none; } }
+@media (max-width: 380px) { .logo { font-size: 14.5px; } .tbtn { padding: 5px 7px; font-size: 12px; } }
 
 /* ---------- Mapa ---------- */
 #map { position: fixed; top: var(--top-h); left: 0; right: 0; bottom: 0; background: #e8e3cf; }
