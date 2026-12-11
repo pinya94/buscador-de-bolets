@@ -14,7 +14,7 @@ Para cada punto del mapa combina:
 - **Altitud**: cada seta tiene su franja.
 - **Lluvia** de los últimos 21 días y previsión (Open-Meteo), con un veredicto de si es buen momento.
 
-Setas incluidas: rovelló, cep, camagroc, rossinyol, llenega negra y fredolic.
+Setas incluidas: níscalo (rovelló), boleto (cep), angula de monte (camagroc), rebozuelo (rossinyol), babosa negra (llenega negra) y negrilla (fredolic). Zonas preparadas: Solsonès, Berguedà, Ripollès, Cerdanya, Garrotxa, Les Guilleries, Montseny y Muntanyes de Prades.
 
 Si estás fuera de Cataluña, la app te ofrece un formulario «Pide tu zona» (configura el email en `ZONE_EMAIL`, en `app.js`).
 

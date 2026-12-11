@@ -15,37 +15,37 @@
   // meses: temporada principal (1 = enero)
   const SPECIES = [
     {
-      id: 'rovello', nombre: 'Rovelló', alias: 'Níscalo', latin: 'Lactarius deliciosus / sanguifluus',
+      id: 'rovello', nombre: 'Níscalo', alias: 'rovelló', latin: 'Lactarius deliciosus / sanguifluus',
       arboles: { con: 1, bro: 0.1, esc: 0.05 }, alt: [0, 250, 1300, 1800], obaga: 0.5,
       meses: [9, 10, 11, 12],
       nota: 'Bajo pinos, en claros y márgenes de pinar con hierba corta.'
     },
     {
-      id: 'cep', nombre: 'Cep', alias: 'Boleto', latin: 'Boletus edulis / pinophilus / aereus',
+      id: 'cep', nombre: 'Boleto', alias: 'cep', latin: 'Boletus edulis / pinophilus / aereus',
       arboles: { con: 0.85, bro: 1, esc: 0.6 }, alt: [300, 800, 1800, 2100], obaga: 0.45,
       meses: [8, 9, 10, 11],
       nota: 'Pinares de montaña, hayedos y robledales (el cep negro, también en encinares). Le gusta el calor húmedo tras tormentas.'
     },
     {
-      id: 'camagroc', nombre: 'Camagroc', alias: 'Angula de monte', latin: 'Craterellus lutescens',
+      id: 'camagroc', nombre: 'Angula de monte', alias: 'camagroc', latin: 'Craterellus lutescens',
       arboles: { con: 1, bro: 0.45, esc: 0.3 }, alt: [200, 500, 1300, 1600], obaga: 0.85,
       meses: [10, 11, 12, 1],
       nota: 'Obagas muy húmedas, entre musgo y cerca de regueros. Sale en grupos.'
     },
     {
-      id: 'rossinyol', nombre: 'Rossinyol', alias: 'Rebozuelo', latin: 'Cantharellus cibarius',
+      id: 'rossinyol', nombre: 'Rebozuelo', alias: 'rossinyol', latin: 'Cantharellus cibarius',
       arboles: { con: 0.7, bro: 1, esc: 0.6 }, alt: [200, 500, 1400, 1800], obaga: 0.6,
       meses: [6, 7, 8, 9, 10, 11],
       nota: 'Robledales, hayedos y encinares con musgo, en suelos ácidos.'
     },
     {
-      id: 'llenega', nombre: 'Llenega negra', alias: 'Babosa', latin: 'Hygrophorus latitatus',
+      id: 'llenega', nombre: 'Babosa negra', alias: 'llenega negra', latin: 'Hygrophorus latitatus',
       arboles: { con: 1, bro: 0.05, esc: 0 }, alt: [900, 1200, 1900, 2200], obaga: 0.6,
       meses: [10, 11, 12],
       nota: 'Pinares de pino rojo y pino negro, en zonas altas del Pirineo y Prepirineo.'
     },
     {
-      id: 'fredolic', nombre: 'Fredolic', alias: 'Negrilla', latin: 'Tricholoma terreum',
+      id: 'fredolic', nombre: 'Negrilla', alias: 'fredolic', latin: 'Tricholoma terreum',
       arboles: { con: 1, bro: 0.1, esc: 0.1 }, alt: [0, 200, 1100, 1500], obaga: 0.3,
       meses: [11, 12, 1],
       nota: 'Pinares, a final de temporada, cuando ya hace frío.'
@@ -54,6 +54,18 @@
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   let current = SPECIES[0];
+
+  // Zonas de setas de Cataluña: al tocarlas, el mapa va directo con zoom suficiente
+  const ZONES = [
+    { id: 'solsones', nombre: 'Solsonès', nota: 'Pinares míticos de níscalos', c: [42.06, 1.58] },
+    { id: 'bergueda', nombre: 'Berguedà', nota: 'Pinar y robledal de montaña', c: [42.13, 1.78] },
+    { id: 'ripolles', nombre: 'Ripollès', nota: 'Pinar albar y hayedos', c: [42.20, 2.30] },
+    { id: 'cerdanya', nombre: 'Cerdanya', nota: 'Pinar de alta montaña', c: [42.36, 1.84] },
+    { id: 'garrotxa', nombre: 'Garrotxa', nota: 'Hayedos y robledales', c: [42.16, 2.48] },
+    { id: 'guilleries', nombre: 'Les Guilleries', nota: 'Castaños, robles y pinos', c: [41.90, 2.47] },
+    { id: 'montseny', nombre: 'Montseny', nota: 'Hayedos, encinares y pinar', c: [41.77, 2.42] },
+    { id: 'prades', nombre: 'Muntanyes de Prades', nota: 'Pinar y encinar del sur', c: [41.33, 1.03] }
+  ];
 
   // ---------------------------------------------------------------
   // 2. Utilidades
@@ -306,7 +318,7 @@
   // ---------------------------------------------------------------
   // 6. Mapa y capas
   // ---------------------------------------------------------------
-  const start = store.get('bolets_view', { c: [41.85, 1.65], z: 8 });
+  const start = store.get('bolets_view', { c: ZONES[0].c, z: 13 });
   const map = L.map('map', { zoomControl: false, preferCanvas: true }).setView(start.c, start.z);
   L.control.zoom({ position: 'topright' }).addTo(map);
   L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
@@ -405,6 +417,37 @@
     if (e.target.checked) forestOutline.addTo(map); else map.removeLayer(forestOutline);
   });
 
+  // Zonas: botones en portada y panel, y etiquetas en el mapa a poco zoom
+  function goZone(z) {
+    $('intro').classList.add('hidden');
+    store.set('bolets_intro_v2', true);
+    map.invalidateSize();
+    map.setView(z.c, 13);
+    status('Zona: ' + z.nombre + '. Lo más oscuro es lo mejor.', 3000);
+  }
+  function zoneButtons(box, withNote) {
+    box.innerHTML = '';
+    for (const z of ZONES) {
+      const b = document.createElement('button');
+      b.className = withNote ? 'zone' : 'chip';
+      b.innerHTML = withNote ? `<b>${z.nombre}</b><small>${z.nota}</small>` : z.nombre;
+      b.onclick = () => goZone(z);
+      box.appendChild(b);
+    }
+  }
+  zoneButtons($('introZones'), true);
+  zoneButtons($('panelZones'), false);
+  const zoneLabels = L.layerGroup();
+  for (const z of ZONES) {
+    L.marker(z.c, { icon: L.divIcon({ className: 'zone-pin', html: `<span>${z.nombre}</span>`, iconSize: null }) })
+      .on('click', () => goZone(z)).addTo(zoneLabels);
+  }
+  function updateZoneLabels() {
+    if (map.getZoom() < 11) zoneLabels.addTo(map); else map.removeLayer(zoneLabels);
+  }
+  map.on('zoomend', updateZoneLabels);
+  updateZoneLabels();
+
   // ---------------------------------------------------------------
   // 7. Selector de setas
   // ---------------------------------------------------------------
@@ -422,7 +465,7 @@
     const m = new Date().getMonth() + 1;
     const on = inSeason(current, m);
     $('speciesInfo').innerHTML =
-      `<b>${current.nombre}</b> (${current.alias}) · <i>${current.latin}</i><br>` +
+      `<b>${current.nombre}</b> (en catalán, ${current.alias}) · <i>${current.latin}</i><br>` +
       `${current.nota}<br>` +
       `Altitud ideal ${current.alt[1]}–${current.alt[2]} m · Temporada: ${current.meses.map((x) => MESES[x - 1]).join(', ')} ` +
       `<span class="season ${on ? 'on' : 'off'}">${on ? 'En temporada' : 'Fuera de temporada'}</span>`;
@@ -604,7 +647,7 @@
     clearTimeout(moveTimer);
     moveTimer = setTimeout(() => {
       checkOutside();
-      if (!isOutside && map.getZoom() < 11 && map.getZoom() >= 8) status('Haz zoom en una zona para ver dónde puede haber setas', 2500);
+      if (!isOutside && map.getZoom() < 11 && map.getZoom() >= 8) status('Toca una zona o haz zoom para ver dónde hay setas', 2500);
     }, 600);
     updateWeatherSoon();
   });
@@ -675,7 +718,6 @@
   const closeZone = () => $('zoneModal').classList.add('hidden');
   $('btnZone').onclick = () => openZone(isOutside);
   $('btnIntroZone').onclick = () => openZone(false);
-  $('btnIntroZone2').onclick = () => openZone(false);
   $('btnOutsideAsk').onclick = () => openZone(true);
   $('btnCloseZone').onclick = closeZone;
   $('zoneModal').addEventListener('click', (e) => { if (e.target === $('zoneModal')) closeZone(); });
@@ -708,7 +750,7 @@
 
   // Arranque
   updateWeather();
-  if (map.getZoom() < 11) status('Haz zoom en una zona boscosa para ver dónde puede haber setas', 4000);
+  if (map.getZoom() < 11) status('Toca una zona o haz zoom para ver dónde hay setas', 4000);
 
   // Exponer para pruebas
   window.__bolets = { score, terrainAt, coverGrid, coverAt, pointInfo, SPECIES, map, heatLayer };

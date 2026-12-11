@@ -41,7 +41,15 @@
     <div class="handle" id="panelHandle" title="Mostrar / ocultar"></div>
 
     <div class="box">
-      <div class="label" style="--c:var(--g)"><span>1 · ¿Qué seta buscas?</span><span class="price">0,00 €</span></div>
+      <div class="label" style="--c:var(--y)"><span>1 · Ir a una zona</span><span class="price">0,00 €</span></div>
+      <div class="body">
+        <div id="panelZones" class="chips"></div>
+        <p class="muted">O mueve el mapa y haz zoom en tu sitio.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="label" style="--c:var(--g)"><span>2 · ¿Qué seta buscas?</span></div>
       <div class="body">
         <div id="species" class="chips"></div>
         <div id="speciesInfo" class="species-info"></div>
@@ -49,14 +57,14 @@
     </div>
 
     <div class="box">
-      <div class="label" style="--c:var(--b)"><span>2 · ¿Es buen momento?</span><span class="tag">lluvia 21 días</span></div>
+      <div class="label" style="--c:var(--b)"><span>3 · ¿Es buen momento?</span><span class="tag">lluvia 21 días</span></div>
       <div class="body" id="weather">
         <p class="muted">Acércate a una zona del mapa y te digo cómo ha llovido.</p>
       </div>
     </div>
 
     <div class="box">
-      <div class="label" style="--c:var(--o)"><span>3 · Mira el mapa</span></div>
+      <div class="label" style="--c:var(--o)"><span>4 · Mira el mapa</span></div>
       <div class="body">
         <div class="legend"><span>Poca</span><div class="grad"></div><span>Mucha</span></div>
         <p class="muted">Cuanto más oscuro, más probabilidad. Toca cualquier punto para ver el detalle.</p>
@@ -89,24 +97,22 @@
       <p class="lead">Un mapa de <strong>Cataluña</strong> que te dice <strong>dónde es más probable encontrar setas</strong>. Cruza el tipo de bosque, si la ladera es obaga o solana, la pendiente, la altitud y lo que ha llovido estos días.</p>
 
       <div class="steps">
-        <div class="step" style="--c:var(--g)"><b>1</b><div><h3>Elige la seta</h3><p>Rovelló, cep, camagroc, rossinyol, llenega o fredolic.</p></div></div>
+        <div class="step" style="--c:var(--g)"><b>1</b><div><h3>Elige zona y seta</h3><p>Níscalo, boleto, angula de monte, rebozuelo, babosa negra o negrilla.</p></div></div>
         <div class="step" style="--c:var(--b)"><b>2</b><div><h3>Mira si es buen momento</h3><p>Te digo cuánto ha llovido y si toca salir ya o esperar.</p></div></div>
-        <div class="step" style="--c:var(--o)"><b>3</b><div><h3>Ve a lo oscuro</h3><p>Haz zoom en tu zona: cuanto más oscuro, más papeletas. Guarda tus rincones.</p></div></div>
+        <div class="step" style="--c:var(--o)"><b>3</b><div><h3>Ve a lo oscuro</h3><p>Cuanto más oscuro el mapa, más papeletas. Guarda tus rincones.</p></div></div>
       </div>
+
+      <h2 class="pick">Elige una zona para empezar</h2>
+      <div class="zones" id="introZones"></div>
 
       <div class="cta">
-        <button class="btn" id="btnStart">Abrir el mapa →</button>
-        <button class="btn ghost" id="btnIntroZone">No estoy en Cataluña</button>
+        <button class="btn ghost" id="btnStart">O abre el mapa y busca tu sitio →</button>
       </div>
 
-      <div class="faraway">
+      <p class="faraway-mini">
         <img src="img/bixi-sorpresa.webp" alt="" width="606" height="560" />
-        <div>
-          <h3>¿Buscas setas fuera de Cataluña?</h3>
-          <p>De momento solo tengo el mapa de bosques de Cataluña. Dime qué zona quieres y la añado.</p>
-          <button class="btn alt" id="btnIntroZone2">Pide tu zona →</button>
-        </div>
-      </div>
+        <span>¿Estás fuera de Cataluña? De momento solo tengo Cataluña, pero <button class="linkbtn" id="btnIntroZone">pídeme tu zona</button> y la añado.</span>
+      </p>
 
       <details class="how">
         <summary>¿De dónde salen los datos?</summary>
