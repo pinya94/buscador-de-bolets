@@ -3,71 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <title>Buscador de Bolets 🍄</title>
-  <meta name="theme-color" content="#2f4a2a" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>" />
+  <title>Buscador de setas en Cataluña · Consigue tu algo gratis</title>
+  <meta name="description" content="Mapa gratis que te dice dónde es más probable encontrar setas en Cataluña: cruza tipo de bosque, obagas, pendiente, altitud y la lluvia de los últimos días." />
+  <meta name="theme-color" content="#111111" />
+  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header id="topbar">
-    <div class="brand">🍄 <span>Buscador de Bolets</span></div>
-    <div class="top-actions">
-      <button id="btnLocate" title="Mi ubicación">📍</button>
-      <button id="btnInfo" title="Cómo funciona">ℹ️</button>
-    </div>
+
+  <!-- ============ BARRA SUPERIOR ============ -->
+  <header class="top">
+    <a class="logo" href="#" id="logoHome" title="Qué es esto">Buscador de <b>setas</b></a>
+    <span class="by">por <a href="https://www.youtube.com/@Consiguetualgogratis?sub_confirmation=1" target="_blank" rel="noopener">Consigue tu algo gratis</a></span>
+    <nav class="top-actions">
+      <button class="tbtn" id="btnLocate" title="Ir a mi ubicación">Mi ubicación</button>
+      <button class="tbtn" id="btnZone" title="Pedir otra zona">Pide tu zona</button>
+      <button class="tbtn y" id="btnInfo" title="Qué es y cómo funciona">¿Qué es?</button>
+    </nav>
   </header>
 
   <div id="map"></div>
-
   <div id="status" class="hidden"></div>
 
+  <!-- Aviso cuando el mapa está fuera de Cataluña -->
+  <div id="outside" class="outside hidden">
+    <b>Aquí todavía no hay mapa de bosques.</b>
+    <span>Ahora solo funciona en Cataluña. ¿Quieres esta zona?</span>
+    <button class="btn" id="btnOutsideAsk">Pídemela →</button>
+  </div>
+
+  <!-- ============ PANEL ============ -->
   <section id="panel">
-    <div class="handle" id="panelHandle"></div>
+    <div class="handle" id="panelHandle" title="Mostrar / ocultar"></div>
 
-    <div class="section-title">¿Qué buscas?</div>
-    <div id="species" class="chips"></div>
-    <div id="speciesInfo" class="species-info"></div>
-
-    <div class="section-title">Condiciones en esta zona</div>
-    <div id="weather" class="weather">
-      <div class="muted">Acércate a una zona del mapa para ver la lluvia de los últimos días.</div>
+    <div class="box">
+      <div class="label" style="--c:var(--g)"><span>1 · ¿Qué seta buscas?</span><span class="price">0,00 €</span></div>
+      <div class="body">
+        <div id="species" class="chips"></div>
+        <div id="speciesInfo" class="species-info"></div>
+      </div>
     </div>
 
-    <div class="section-title">Capas</div>
-    <div class="layers">
-      <label><input type="checkbox" id="lyrHeat" checked /> Probabilidad de setas</label>
-      <label><input type="checkbox" id="lyrAspect" /> Obagas / solanas</label>
-      <label><input type="checkbox" id="lyrForest" /> Mapa de bosques (ICGC)</label>
-    </div>
-    <div class="legend">
-      <span>Baja</span><div class="grad"></div><span>Alta</span>
+    <div class="box">
+      <div class="label" style="--c:var(--b)"><span>2 · ¿Es buen momento?</span><span class="tag">lluvia 21 días</span></div>
+      <div class="body" id="weather">
+        <p class="muted">Acércate a una zona del mapa y te digo cómo ha llovido.</p>
+      </div>
     </div>
 
-    <div class="section-title">Mis rincones</div>
-    <div id="spots" class="spots"><div class="muted">Toca el mapa y pulsa «Guardar rincón».</div></div>
+    <div class="box">
+      <div class="label" style="--c:var(--o)"><span>3 · Mira el mapa</span></div>
+      <div class="body">
+        <div class="legend"><span>Poca</span><div class="grad"></div><span>Mucha</span></div>
+        <p class="muted">Cuanto más oscuro, más probabilidad. Toca cualquier punto para ver el detalle.</p>
+        <div class="layers">
+          <label><input type="checkbox" id="lyrHeat" checked /> Probabilidad de setas</label>
+          <label><input type="checkbox" id="lyrAspect" /> Obagas (azul) y solanas (naranja)</label>
+          <label><input type="checkbox" id="lyrForest" /> Mapa de bosques del ICGC</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="label" style="--c:var(--p)"><span>Mis rincones</span><span class="tag">en tu móvil</span></div>
+      <div class="body" id="spots"><p class="muted">Toca el mapa y pulsa «Guardar rincón».</p></div>
+    </div>
 
     <p class="disclaimer">
-      Orientativo: calcula zonas favorables a partir del relieve, el tipo de bosque y la lluvia. No garantiza nada.
-      Nunca comas una seta que no tengas identificada al 100%. Respeta la normativa local
-      (algunas comarcas y fincas exigen permiso para recolectar) y la propiedad privada.
+      Es orientativo: te dice dónde hay más papeletas, no dónde hay setas seguro.
+      <b>Nunca te comas una seta que no tengas identificada al 100%.</b>
+      Respeta la normativa (algunas zonas piden permiso para recolectar) y las fincas privadas.
     </p>
   </section>
 
-  <div id="infoModal" class="modal hidden">
-    <div class="modal-box">
-      <h2>¿Cómo funciona?</h2>
-      <p>Para cada punto del mapa la app combina:</p>
-      <ul>
-        <li><b>Bosque</b> (Mapa de Cubiertas del Suelo del ICGC, 2024): si hay bosque y de qué tipo (pinar, hayedo/robledal, encinar) y si es denso o claro.</li>
-        <li><b>Orientación</b>: las <b>obagas</b> (laderas mirando al norte) guardan más humedad.</li>
-        <li><b>Pendiente</b>: las pendientes muy fuertes puntúan menos.</li>
-        <li><b>Altitud</b>: cada seta tiene su franja.</li>
-        <li><b>Lluvia</b> de los últimos 21 días (Open-Meteo) para saber si es buen momento.</li>
-      </ul>
-      <p>Las zonas en <b>rojo intenso</b> son las más favorables para la seta elegida. Toca cualquier punto para ver el detalle y guardarlo.</p>
-      <p class="muted">Datos: © ICGC (mapa base y cubiertas del suelo), AWS Terrain Tiles, Open-Meteo, OpenTopoMap. Funciona dentro de Cataluña.</p>
-      <button id="btnCloseInfo" class="primary">Entendido</button>
+  <!-- ============ PORTADA / QUÉ ES ============ -->
+  <div id="intro" class="intro hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-in">
+      <button class="close" id="btnCloseIntro" aria-label="Cerrar">✕</button>
+      <span class="stamp">Gratis · 0,00 €</span>
+      <h1 id="introTitle">Buscador de <span>setas</span></h1>
+      <p class="lead">Un mapa de <strong>Cataluña</strong> que te dice <strong>dónde es más probable encontrar setas</strong>. Cruza el tipo de bosque, si la ladera es obaga o solana, la pendiente, la altitud y lo que ha llovido estos días.</p>
+
+      <div class="steps">
+        <div class="step" style="--c:var(--g)"><b>1</b><div><h3>Elige la seta</h3><p>Rovelló, cep, camagroc, rossinyol, llenega o fredolic.</p></div></div>
+        <div class="step" style="--c:var(--b)"><b>2</b><div><h3>Mira si es buen momento</h3><p>Te digo cuánto ha llovido y si toca salir ya o esperar.</p></div></div>
+        <div class="step" style="--c:var(--o)"><b>3</b><div><h3>Ve a lo oscuro</h3><p>Haz zoom en tu zona: cuanto más oscuro, más papeletas. Guarda tus rincones.</p></div></div>
+      </div>
+
+      <div class="cta">
+        <button class="btn" id="btnStart">Abrir el mapa →</button>
+        <button class="btn ghost" id="btnIntroZone">No estoy en Cataluña</button>
+      </div>
+
+      <div class="faraway">
+        <img src="img/bixi-sorpresa.webp" alt="" width="606" height="560" />
+        <div>
+          <h3>¿Buscas setas fuera de Cataluña?</h3>
+          <p>De momento solo tengo el mapa de bosques de Cataluña. Dime qué zona quieres y la añado.</p>
+          <button class="btn alt" id="btnIntroZone2">Pide tu zona →</button>
+        </div>
+      </div>
+
+      <details class="how">
+        <summary>¿De dónde salen los datos?</summary>
+        <ul>
+          <li><b>Bosques:</b> Mapa de Cubiertas del Suelo de Cataluña (ICGC, 2024): pinar, hayedo/robledal o encinar, denso o claro.</li>
+          <li><b>Relieve:</b> modelo de elevaciones (AWS Terrain Tiles) para calcular obagas, pendiente y altitud.</li>
+          <li><b>Lluvia:</b> Open-Meteo, últimos 21 días y previsión.</li>
+          <li><b>Mapa base:</b> ICGC y OpenTopoMap.</li>
+        </ul>
+        <p>Todo se calcula en tu móvil. No hay registro ni guardo nada tuyo: tus rincones se quedan en tu navegador.</p>
+      </details>
+
+      <img class="bixi" src="img/bixi-ok.webp" alt="" width="640" height="527" />
+    </div>
+  </div>
+
+  <!-- ============ PIDE TU ZONA ============ -->
+  <div id="zoneModal" class="intro modal hidden" role="dialog" aria-modal="true" aria-labelledby="zoneTitle">
+    <div class="intro-in narrow">
+      <button class="close" id="btnCloseZone" aria-label="Cerrar">✕</button>
+      <span class="stamp">Encargo gratis</span>
+      <h2 id="zoneTitle">Pide tu <span>zona</span></h2>
+      <p class="lead">Dime dónde quieres buscar setas y miro si puedo añadirla al mapa. Te aviso por email cuando esté.</p>
+      <form class="of" id="zoneForm" novalidate>
+        <label>¿Qué zona? <input name="zona" id="zoneInput" required placeholder="Ej.: Sierra de Gredos, Ávila" /></label>
+        <label>¿Qué setas buscas? (opcional)<input name="setas" placeholder="Ej.: níscalos y boletus" /></label>
+        <div class="two">
+          <label>Tu nombre (opcional)<input name="nombre" autocomplete="name" /></label>
+          <label>Email para avisarte<input name="email" type="email" autocomplete="email" required placeholder="nombre@correo.com" /></label>
+        </div>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+        <input type="hidden" name="coordenadas" id="zoneCoords" />
+        <button class="btn" type="submit">Enviar petición →</button>
+        <p class="msg" id="zoneMsg" role="status"></p>
+      </form>
     </div>
   </div>
 

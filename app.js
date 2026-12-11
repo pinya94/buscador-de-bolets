@@ -454,7 +454,7 @@
         data = await r.json();
         wxCache.set(key, data);
       } catch (e) {
-        $('weather').innerHTML = '<div class="muted">No se ha podido consultar el tiempo.</div>';
+        $('weather').innerHTML = '<p class="muted">No se ha podido consultar el tiempo.</p>';
         return;
       }
     }
@@ -476,11 +476,11 @@
     const rFuture = sum(ti, ti + 4);
 
     let verdict, color;
-    if (r15 >= 35 && tmin7 > 1 && tmax7 < 27) { verdict = '🟢 Buen momento: el bosque está húmedo'; color = '#2c5d1d'; }
-    else if (r15 >= 15 && tmin7 > -1) { verdict = '🟡 Algo de humedad: mira en obagas y fondos de valle'; color = '#8a6a10'; }
-    else if (tmin7 <= -1) { verdict = '🔵 Hace demasiado frío: las heladas frenan las setas'; color = '#1d4d8a'; }
-    else { verdict = '🔴 Seco: ahora mismo es difícil encontrar'; color = '#8a2a16'; }
-    if (tmax7 >= 27 && r15 >= 15) { verdict = '🟠 Hay agua pero hace calor: mejor en zonas altas'; color = '#8a4b16'; }
+    if (r15 >= 35 && tmin7 > 1 && tmax7 < 27) { verdict = 'Buen momento: el bosque está húmedo'; color = 'var(--g)'; }
+    else if (r15 >= 15 && tmin7 > -1) { verdict = 'Algo de humedad: mira en obagas y fondos de valle'; color = 'var(--y)'; }
+    else if (tmin7 <= -1) { verdict = 'Hace demasiado frío: las heladas frenan las setas'; color = 'var(--b)'; }
+    else { verdict = 'Seco: ahora mismo es difícil encontrar'; color = 'var(--p)'; }
+    if (tmax7 >= 27 && r15 >= 15) { verdict = 'Hay agua pero hace calor: mejor en zonas altas'; color = 'var(--o)'; }
 
     const max = Math.max(5, ...rain.slice(ti - 21, ti + 4));
     const bars = rain.slice(Math.max(0, ti - 21), ti + 4).map((v, idx) => {
@@ -489,14 +489,14 @@
     }).join('');
 
     $('weather').innerHTML =
-      `<div class="verdict" style="color:${color}">${verdict}</div>` +
+      `<div class="verdict" style="background:${color}">${verdict}</div><div>` +
       `Lluvia: <b>${r7.toFixed(0)} mm</b> en 7 días · <b>${r15.toFixed(0)} mm</b> en 15 · ${r21.toFixed(0)} mm en 21<br>` +
       `Temperaturas última semana: ${tmin7.toFixed(0)}° / ${tmax7.toFixed(0)}°` +
       (lastBig > 0 ? `<br>Última lluvia fuerte (≥10 mm): hace <b>${lastBig} día${lastBig > 1 ? 's' : ''}</b>` +
         (lastBig >= 5 && lastBig <= 15 ? ' → ¡ventana ideal!' : lastBig < 5 ? ' → espera unos días' : '') : '') +
-      (rFuture >= 5 ? `<br>Previsión próximos días: ${rFuture.toFixed(0)} mm` : '') +
+      (rFuture >= 5 ? `<br>Previsión próximos días: ${rFuture.toFixed(0)} mm` : '') + '</div>' +
       `<div class="bars">${bars}</div><div class="axis"><span>hace 21 días</span><span>hoy</span><span>+3</span></div>` +
-      `<div class="muted">Las setas suelen salir entre 7 y 15 días después de una buena lluvia.</div>`;
+      `<p class="muted">Las setas suelen salir entre 7 y 15 días después de una buena lluvia.</p>`;
   }
 
   // ---------------------------------------------------------------
@@ -531,7 +531,7 @@
     const mine = Math.round(score(current, cls, info.h, info.slope, info.northness, dens) * 100);
     const rows = ranking.map(({ sp, s }) =>
       `<tr><td>${sp.nombre}</td><td style="width:45%"><div class="bar"><div style="width:${Math.round(s * 100)}%"></div></div></td></tr>`).join('');
-    const bosque = !cov ? '<i>Sin datos (fuera de Cataluña)</i>' : cls ? CLS_TXT[cls] + `<br><span class="muted">${cov.name}</span>` : cov.name;
+    const bosque = !cov ? '<i>Sin datos: fuera de Cataluña</i>' : cls ? CLS_TXT[cls] + `<br><span class="muted">${cov.name}</span>` : cov.name;
     pop.setContent(
       `<div class="pop">
         <h3>${current.nombre}: <span class="score">${mine}%</span></h3>
@@ -542,10 +542,8 @@
           <tr><td>Bosque</td><td>${bosque}</td></tr>
         </table>
         ${cls ? `<div class="muted" style="margin:4px 0 2px">Todas las setas aquí:</div><table>${rows}</table>` : ''}
-        <button id="btnSave">⭐ Guardar rincón</button>
-        <div class="btnrow">
-          <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}">🚗 Cómo llegar</a>
-        </div>
+        <button class="btn pbtn" id="btnSave">Guardar rincón</button>
+        <a class="btn pbtn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}">Cómo llegar →</a>
       </div>`
     );
     setTimeout(() => {
@@ -570,7 +568,7 @@
   function renderSpots() {
     spotLayer.clearLayers();
     const box = $('spots');
-    if (!spots.length) { box.innerHTML = '<div class="muted">Toca el mapa y pulsa «Guardar rincón».</div>'; return; }
+    if (!spots.length) { box.innerHTML = '<p class="muted">Toca el mapa y pulsa «Guardar rincón».</p>'; return; }
     box.innerHTML = '';
     for (const s of spots) {
       L.marker([s.lat, s.lon], { icon: spotIcon }).bindTooltip(s.name).addTo(spotLayer);
@@ -578,10 +576,11 @@
       row.className = 'spot';
       const go = document.createElement('button');
       go.className = 'go';
-      go.textContent = '🍄 ' + s.name;
+      go.textContent = s.name;
       go.onclick = () => map.setView([s.lat, s.lon], 15);
       const del = document.createElement('button');
-      del.textContent = '🗑️';
+      del.className = 'del';
+      del.textContent = '✕';
       del.title = 'Borrar';
       del.onclick = () => {
         if (!confirm(`¿Borrar «${s.name}»?`)) return;
@@ -604,7 +603,8 @@
     store.set('bolets_view', { c: [c.lat, c.lng], z: map.getZoom() });
     clearTimeout(moveTimer);
     moveTimer = setTimeout(() => {
-      if (map.getZoom() < 11 && map.getZoom() >= 8) status('Haz zoom en una zona para ver dónde puede haber setas', 2500);
+      checkOutside();
+      if (!isOutside && map.getZoom() < 11 && map.getZoom() >= 8) status('Haz zoom en una zona para ver dónde puede haber setas', 2500);
     }, 600);
     updateWeatherSoon();
   });
@@ -624,9 +624,85 @@
     );
   };
 
-  $('btnInfo').onclick = () => $('infoModal').classList.remove('hidden');
-  $('btnCloseInfo').onclick = () => { $('infoModal').classList.add('hidden'); store.set('bolets_info_seen', true); };
-  if (!store.get('bolets_info_seen', false)) $('infoModal').classList.remove('hidden');
+  // ---------------------------------------------------------------
+  // 12. Portada, «pide tu zona» y aviso fuera de Cataluña
+  // ---------------------------------------------------------------
+  // Email donde llegan las peticiones de zona (FormSubmit: la primera vez llega
+  // un correo para activarlo). Pon aquí el mismo que en la web Consigue tu algo gratis.
+  const ZONE_EMAIL = 'PON_AQUI_TU_EMAIL';
+
+  const openIntro = () => $('intro').classList.remove('hidden');
+  const closeIntro = () => { $('intro').classList.add('hidden'); store.set('bolets_intro_v2', true); map.invalidateSize(); };
+  $('btnInfo').onclick = openIntro;
+  $('logoHome').onclick = (e) => { e.preventDefault(); openIntro(); };
+  $('btnStart').onclick = closeIntro;
+  $('btnCloseIntro').onclick = closeIntro;
+  if (!store.get('bolets_intro_v2', false)) openIntro();
+
+  // Cataluña aproximada (lat sur, lon oeste, lat norte, lon este)
+  const CAT = [40.5, 0.15, 42.9, 3.35];
+  let isOutside = false;
+  function checkOutside() {
+    const c = map.getCenter();
+    isOutside = map.getZoom() >= 8 && !(c.lat > CAT[0] && c.lat < CAT[2] && c.lng > CAT[1] && c.lng < CAT[3]);
+    $('outside').classList.toggle('hidden', !isOutside);
+  }
+
+  // Intenta poner nombre a la zona del mapa (pueblo, comarca…)
+  async function placeName(lat, lon) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat=${lat}&lon=${lon}`);
+      const d = await r.json();
+      const a = d.address || {};
+      return [a.village || a.town || a.city || a.municipality, a.county || a.state_district, a.state].filter(Boolean).join(', ');
+    } catch (e) { return ''; }
+  }
+
+  async function openZone(fromMap) {
+    $('intro').classList.add('hidden');
+    $('zoneModal').classList.remove('hidden');
+    $('zoneMsg').textContent = ''; $('zoneMsg').className = 'msg';
+    const c = map.getCenter();
+    $('zoneCoords').value = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} (zoom ${map.getZoom()})`;
+    if (fromMap && !$('zoneInput').value) {
+      $('zoneInput').placeholder = 'Buscando el nombre de la zona…';
+      const n = await placeName(c.lat, c.lng);
+      if (n && !$('zoneInput').value) $('zoneInput').value = n;
+      $('zoneInput').placeholder = 'Ej.: Sierra de Gredos, Ávila';
+    }
+    $('zoneInput').focus();
+  }
+  const closeZone = () => $('zoneModal').classList.add('hidden');
+  $('btnZone').onclick = () => openZone(isOutside);
+  $('btnIntroZone').onclick = () => openZone(false);
+  $('btnIntroZone2').onclick = () => openZone(false);
+  $('btnOutsideAsk').onclick = () => openZone(true);
+  $('btnCloseZone').onclick = closeZone;
+  $('zoneModal').addEventListener('click', (e) => { if (e.target === $('zoneModal')) closeZone(); });
+
+  $('zoneForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, msg = $('zoneMsg');
+    const d = Object.fromEntries(new FormData(f).entries());
+    if (d._honey) return;
+    if (!d.zona.trim()) { msg.className = 'msg err'; msg.textContent = 'Dime qué zona quieres.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) { msg.className = 'msg err'; msg.textContent = 'Pon un email válido para poder avisarte.'; return; }
+    if (ZONE_EMAIL.startsWith('PON_AQUI')) { msg.className = 'msg err'; msg.textContent = 'El formulario aún no está activado. Pídelo en los comentarios del canal.'; return; }
+    msg.className = 'msg'; msg.textContent = 'Enviando…';
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + ZONE_EMAIL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ _subject: 'Buscador de setas: piden la zona ' + d.zona, _template: 'table', ...d })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      msg.className = 'msg ok'; msg.textContent = '¡Recibido! Te aviso por email cuando la zona esté en el mapa.';
+      f.reset();
+    } catch (err) {
+      msg.className = 'msg err'; msg.textContent = 'No se ha podido enviar. Prueba otra vez en un rato.';
+    }
+  });
+  checkOutside();
 
   $('panelHandle').onclick = () => $('panel').classList.toggle('collapsed');
 
